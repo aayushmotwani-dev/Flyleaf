@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Scripts only from this site: a book can never run code here. Keep in sync with vercel.json. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' blob:; img-src 'self' blob: data:; font-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data: https://openlibrary.org https://covers.openlibrary.org https://*.archive.org; frame-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Flyleaf</title>
+<meta name="description" content="A quiet EPUB reader that keeps your books on your device.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Flyleaf">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/doto-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<!-- Welcome screen: always black, like the launch screen of the phone apps. -->
+<div id="splash" class="splash" role="status" aria-live="polite">
+  <p class="splash-hello">Welcome,</p>
+  <p id="splash-name" class="splash-name"></p>
+</div>
+
+<a class="skip" href="#grid">Skip to library</a>
+
+<!-- ============================ Library ============================ -->
+<main id="library" class="view" aria-labelledby="wordmark">
+  <header class="lib-head">
+    <h1 id="wordmark" class="wordmark"><span class="sr">Flyleaf</span><span class="wm-type" aria-hidden="true">Flyleaf<span class="wm-period">.</span></span></h1>
+    <nav class="halves" aria-label="Flyleaf"><a href="/">Write</a><a href="#/" aria-current="page">Read</a></nav>
+    <div class="lib-actions">
+      <button type="button" id="open-dict" class="icon-btn" aria-label="Dictionary" title="Dictionary">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H18"/><path d="M9 8.5h5"/></svg>
+      </button>
+      <button type="button" id="open-stats" class="icon-btn" aria-label="Reading stats" title="Reading stats">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><circle cx="6" cy="18" r="1.7"/><circle cx="6" cy="13" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="12" cy="13" r="1.7"/><circle cx="12" cy="8" r="1.7"/><circle cx="18" cy="18" r="1.7"/><circle cx="18" cy="13" r="1.7"/><circle cx="18" cy="8" r="1.7"/><circle cx="18" cy="3.5" r="1.7"/></svg>
+      </button>
+      <button type="button" id="lib-full" class="icon-btn" aria-label="Full window" title="Full window (F11)" hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-btn" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.5 8h9M17.5 8h2M4.5 16h2M10.5 16h9"/><circle cx="15.5" cy="8" r="2"/><circle cx="8.5" cy="16" r="2"/></svg>
+      </button>
+      <button type="button" class="btn btn-solid add-btn" data-action="add">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Add books</span>
+      </button>
+    </div>
+  </header>
+
+  <p id="ios-hint" class="hint" hidden>
+    <span>On iPhone and iPad, add Flyleaf to your Home Screen so iOS keeps your books: tap Share, then Add to Home Screen.</span>
+    <button type="button" class="icon-btn" id="ios-hint-close" aria-label="Dismiss" title="Dismiss">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </p>
+
+  <section id="tips" class="tips" aria-labelledby="tips-title" hidden></section>
+  <section id="goal" class="goal" aria-labelledby="goal-title" hidden></section>
+
+  <section id="now" class="now" aria-label="Continue reading" hidden></section>
+
+  <section id="shelf" class="shelf" aria-labelledby="shelf-title" hidden>
+    <div class="shelf-head">
+      <h2 id="shelf-title">Library <span id="lib-count" class="count"></span></h2>
+      <div class="shelf-tools">
+        <label class="field search-field">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="M20 20l-4.6-4.6"/></svg>
+          <span class="sr">Search your library</span>
+          <input id="lib-search" type="search" placeholder="Title, author or series" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field select-field">
+          <span class="sr">Sort by</span>
+          <select id="lib-sort">
+            <option value="recent">Recent</option>
+            <option value="title">Title</option>
+            <option value="author">Author</option>
+            <option value="added">Date added</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="lib-tabs" class="lib-tabs" role="tablist" aria-label="Books or comics" hidden></div>
+    <div class="filters" role="group" aria-label="Filter your library">
+      <div class="chips" id="f-status" role="group" aria-label="Reading status"></div>
+      <div class="filter-selects">
+        <label class="field select-field filter-select"><span class="sr">Author</span><select id="f-author"></select></label>
+        <label class="field select-field filter-select"><span class="sr">Genre</span><select id="f-genre"></select></label>
+        <label class="field select-field filter-select"><span class="sr">Series</span><select id="f-series"></select></label>
+        <label class="field select-field filter-select"><span class="sr">Shelf</span><select id="f-shelf"></select></label>
+        <button type="button" id="f-clear" class="btn btn-quiet filter-clear" hidden>Clear</button>
+      </div>
+    </div>
+    <div id="series-shelves" class="series-shelves" hidden></div>
+    <h3 id="grid-title" class="grid-title" hidden>Everything else</h3>
+    <ul id="grid" class="grid" tabindex="-1"></ul>
+  </section>
+
+  <section id="empty" class="empty" hidden>
+    <p class="dot-number empty-number" aria-hidden="true">0</p>
+    <h2>No books yet</h2>
+    <p>Add books from this device: EPUB, PDF, Kindle (MOBI, AZW3), FB2 and comics (CBZ, CBR). They stay on this device.</p>
+    <button type="button" class="btn btn-solid" data-action="add">Add books</button>
+    <p class="drop-note">Or drop them anywhere on this window.</p>
+  </section>
+
+  <div id="book-menu" class="menu" role="menu" hidden></div>
+</main>
+
+<!-- ============================ Reader ============================ -->
+<section id="reader" class="view" aria-label="Reader" hidden>
+  <div id="stage"></div>
+  <div id="turn-fx" aria-hidden="true"><div class="fold"></div></div>
+  <div id="ribbon" aria-hidden="true"></div>
+
+  <header id="r-top" class="chrome chrome-top">
+    <button type="button" id="r-back" class="icon-btn" aria-label="Library" title="Library">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <p id="r-title" class="r-title"></p>
+    <div class="chrome-actions">
+      <button type="button" id="r-search" class="icon-btn" aria-label="Search in book" title="Search in book">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="M20 20l-4.6-4.6"/></svg>
+      </button>
+      <button type="button" id="r-toc" class="icon-btn" aria-label="Contents and notes" title="Contents and notes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r=".6" fill="currentColor"/><circle cx="4.6" cy="12" r=".6" fill="currentColor"/><circle cx="4.6" cy="17.5" r=".6" fill="currentColor"/></svg>
+      </button>
+      <button type="button" id="r-mark" class="icon-btn" aria-label="Add bookmark" title="Add bookmark" aria-pressed="false"></button>
+      <button type="button" id="r-full" class="icon-btn" aria-label="Full screen" title="Full screen">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg>
+      </button>
+      <button type="button" id="r-aa" class="icon-btn aa-btn" aria-label="Appearance" title="Appearance"><span aria-hidden="true">Aa</span></button>
+    </div>
+  </header>
+
+  <footer id="r-bottom" class="chrome chrome-bottom">
+    <div class="r-row">
+      <p id="r-chapter" class="r-chapter"></p>
+      <p id="r-left" class="r-left"></p>
+    </div>
+    <div class="scrub">
+      <div id="r-segbar" class="segbar" aria-hidden="true"></div>
+      <input id="r-scrub" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position in book">
+      <div id="scrub-tip" class="scrub-tip" aria-hidden="true" hidden>
+        <span id="scrub-part" class="tip-part"></span>
+        <p class="tip-page"><span id="scrub-page" class="tip-num"></span><span id="scrub-total" class="tip-total"></span></p>
+        <span id="scrub-chapter" class="tip-chapter"></span>
+      </div>
+    </div>
+    <div class="r-row r-row-quiet">
+      <p id="r-pct"></p>
+      <p id="r-total"></p>
+    </div>
+  </footer>
+
+  <button type="button" id="r-jump" class="jump" hidden></button>
+  <div id="sel-pop" class="sel-pop" role="toolbar" aria-label="Selection" hidden></div>
+</section>
+
+<!-- ============================ Sheets ============================ -->
+<div id="scrim" class="scrim"></div>
+
+<div id="sheet-aa" class="sheet sheet-aa" role="dialog" aria-modal="true" aria-labelledby="aa-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="aa-title">Appearance</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <div id="aa-themes" class="themes" role="group" aria-label="Page theme"></div>
+    <div id="aa-custom" class="custom-theme" hidden>
+      <label class="custom-color"><span>Page</span><input type="color" id="aa-custom-bg" aria-label="Page colour"></label>
+      <label class="custom-color"><span>Text</span><input type="color" id="aa-custom-fg" aria-label="Text colour"></label>
+      <p id="aa-custom-note" class="setting-note" aria-live="polite"></p>
+    </div>
+    <label class="row switch-row">
+      <span>Match the app's light or dark</span>
+      <input type="checkbox" id="aa-auto" class="switch">
+    </label>
+
+    <div class="text-only">
+      <div class="row size-row" role="group" aria-label="Text size">
+        <button type="button" id="aa-smaller" class="size-btn" aria-label="Smaller text"><span class="a-small" aria-hidden="true">A</span></button>
+        <output id="aa-size" class="size-val" aria-live="polite"></output>
+        <button type="button" id="aa-larger" class="size-btn" aria-label="Larger text"><span class="a-large" aria-hidden="true">A</span></button>
+      </div>
+
+      <fieldset class="fonts">
+        <legend class="sr">Typeface</legend>
+        <div id="aa-fonts" class="font-list"></div>
+      </fieldset>
+
+      <label class="row slider-row">
+        <span>Line spacing</span>
+        <output id="aa-line-val" class="slider-val"></output>
+        <input type="range" id="aa-line" step="0.05">
+      </label>
+      <label class="row slider-row">
+        <span>Margins</span>
+        <input type="range" id="aa-margin" min="0" step="1">
+      </label>
+
+      <fieldset class="row flow-row">
+        <legend class="sr">Page layout</legend>
+        <div class="segmented">
+          <label><input type="radio" name="aa-flow" value="paginated"><span>Pages</span></label>
+          <label><input type="radio" name="aa-flow" value="scrolled"><span>Scroll</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="row turn-row" id="aa-pages-row">
+        <legend>Pages on screen</legend>
+        <div class="segmented" id="aa-pages"></div>
+      </fieldset>
+      <label class="row switch-row"><span>Justify text</span><input type="checkbox" id="aa-justify" class="switch"></label>
+      <label class="row switch-row"><span>Hyphenation</span><input type="checkbox" id="aa-hyphenate" class="switch"></label>
+      <label class="row switch-row"><span>Drop caps</span><input type="checkbox" id="aa-dropCaps" class="switch"></label>
+      <label class="row switch-row focus-row"><span><span class="switch-title">Focus mode</span><span class="switch-sub">Only the text: no running heads, page info, ribbon or pointer. Tap or click the middle of the page for the menu.</span></span><input type="checkbox" id="aa-focus" class="switch"></label>
+    </div>
+    <fieldset class="row turn-row" id="aa-turn-row">
+        <legend>Turning pages</legend>
+        <div class="menu-list" id="aa-turn"></div>
+        <p class="sheet-note" id="aa-turn-note" hidden>Your system has animations switched off, so pages turn without them. Choose Curl or Slide to use them in Flyleaf.</p>
+      </fieldset>
+    <label class="row switch-row haptics-row"><span>Page turn haptics</span><input type="checkbox" id="aa-haptics" class="switch"></label>
+    <p class="fixed-only sheet-note">This book has a fixed layout, so only the page theme and page turning apply.</p>
+  </div>
+</div>
+
+<div id="sheet-detail" class="sheet panel detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="detail-title">Book page</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <div id="detail-top" class="detail-top"></div>
+    <div id="detail-notes" class="detail-notes"></div>
+  </div>
+</div>
+
+<div id="sheet-stats" class="sheet panel stats-sheet" role="dialog" aria-modal="true" aria-labelledby="stats-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="stats-title">Reading stats</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body" id="stats-body"></div>
+</div>
+
+<div id="sheet-quote" class="sheet panel quote-sheet" role="dialog" aria-modal="true" aria-labelledby="quote-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="quote-title">Quote card</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <canvas id="quote-canvas" class="quote-canvas" width="1080" height="1350" role="img" aria-label="Preview of the quote card"></canvas>
+    <div id="quote-styles" class="quote-styles" role="group" aria-label="Card style"></div>
+    <button type="button" id="quote-save" class="btn btn-solid quote-save">Save or share</button>
+  </div>
+</div>
+
+<div id="sheet-shelves" class="sheet sheet-aa" role="dialog" aria-modal="true" aria-labelledby="shelves-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="shelves-title">Shelves</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <div id="shelves-list"></div>
+    <form id="shelves-form" class="shelves-form" autocomplete="off">
+      <label class="sr" for="shelves-new">Name of a new shelf</label>
+      <span class="field"><input id="shelves-new" type="text" maxlength="40" placeholder="New shelf"></span>
+      <button type="submit" class="btn btn-quiet">Add</button>
+    </form>
+  </div>
+</div>
+
+<div id="sheet-covers" class="sheet panel" role="dialog" aria-modal="true" aria-labelledby="covers-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="covers-title">Find missing covers</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <p class="setting-note">Looks up each book without a cover on Open Library. Only titles and authors are sent. Nothing is changed until you press Use these covers.</p>
+    <p id="covers-status" class="setting-note" aria-live="polite"></p>
+    <ul id="covers-list" class="covers-list"></ul>
+    <div class="covers-actions">
+      <button type="button" id="covers-stop" class="btn btn-quiet" hidden>Stop</button>
+      <button type="button" id="covers-apply" class="btn btn-solid" hidden>Use these covers</button>
+    </div>
+  </div>
+</div>
+
+<div id="sheet-edit" class="sheet panel edit-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="edit-title">Book details</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <form id="edit-form" autocomplete="off">
+      <div class="edit-top">
+        <div class="edit-cover">
+          <div id="edit-cover" class="edit-cover-img"></div>
+          <button type="button" id="edit-pick" class="btn btn-quiet edit-small">Choose image</button>
+          <input type="file" id="edit-file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+        <div class="edit-fields">
+          <label class="edit-label" for="edit-name">Title</label>
+          <span class="field"><input id="edit-name" type="text" maxlength="300" required></span>
+          <label class="edit-label" for="edit-author">Author</label>
+          <span class="field"><input id="edit-author" type="text" maxlength="300"></span>
+        </div>
+      </div>
+      <div class="edit-more">
+        <div class="edit-series">
+          <label class="edit-label" for="edit-series">Series</label>
+          <span class="field"><input id="edit-series" type="text" maxlength="120" placeholder="None" list="edit-series-list"></span>
+          <datalist id="edit-series-list"></datalist>
+        </div>
+        <div class="edit-number">
+          <label class="edit-label" for="edit-number">Number</label>
+          <span class="field"><input id="edit-number" type="number" min="0" max="9999" step="0.5" inputmode="decimal"></span>
+        </div>
+        <div class="edit-genres">
+          <label class="edit-label" for="edit-genres">Genres, separated by commas</label>
+          <span class="field"><input id="edit-genres" type="text" maxlength="240" placeholder="Fantasy, Adventure"></span>
+        </div>
+      </div>
+      <div class="edit-actions">
+        <button type="button" id="edit-reset" class="btn btn-quiet">Reset to original</button>
+        <button type="submit" id="edit-save" class="btn btn-solid">Save</button>
+      </div>
+    </form>
+    <section class="edit-online" aria-labelledby="edit-online-title">
+      <h3 id="edit-online-title">Find details online</h3>
+      <p class="setting-note">Searches Open Library. Only the title and author above are sent, and only when you press Search.</p>
+      <button type="button" id="edit-search" class="btn btn-quiet">Search</button>
+      <p id="edit-status" class="setting-note" aria-live="polite" hidden></p>
+      <ul id="edit-results" class="edit-results"></ul>
+    </section>
+  </div>
+</div>
+
+<div id="sheet-dict" class="sheet panel dict-sheet" role="dialog" aria-modal="true" aria-labelledby="dict-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="dict-title">Dictionary</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <form id="dict-form" class="dict-search" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="M20 20l-4.6-4.6"/></svg>
+      <label class="sr" for="dict-input">Look up a word</label>
+      <input id="dict-input" type="search" placeholder="Look up a word" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    </form>
+    <div id="dict-recent" class="dict-recent" hidden></div>
+    <div id="dict-result" class="dict-result" aria-live="polite"></div>
+    <section id="vocab" class="vocab" aria-labelledby="vocab-title" hidden>
+      <div class="vocab-head">
+        <h3 id="vocab-title">Your words</h3>
+        <button type="button" id="vocab-review" class="btn btn-quiet vocab-btn">Review</button>
+      </div>
+      <ul id="vocab-list" class="vocab-list"></ul>
+    </section>
+    <section id="vocab-cards" class="vocab-cards" aria-label="Review your words" hidden>
+      <p id="card-count" class="setting-note"></p>
+      <button type="button" id="card" class="flash" aria-live="polite"></button>
+      <div class="flash-actions">
+        <button type="button" id="card-again" class="btn btn-quiet">Keep practising</button>
+        <button type="button" id="card-known" class="btn btn-solid">I know this</button>
+      </div>
+      <button type="button" id="card-done" class="link vocab-done">Back to the list</button>
+    </section>
+    <p id="dict-hint" class="dict-hint">About 150,000 English words, looked up on this device. Inside a book, hold or double-click any word for the same card.</p>
+  </div>
+</div>
+
+<div id="sheet-note" class="sheet sheet-aa note-sheet" role="dialog" aria-modal="true" aria-labelledby="note-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="note-title">Note</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <p id="note-text" class="note-body"></p>
+    <button type="button" id="note-go" class="btn btn-quiet">Go to the note in the book</button>
+  </div>
+</div>
+
+<div id="sheet-toc" class="sheet panel" role="dialog" aria-modal="true" aria-labelledby="toc-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="toc-title" class="sr">Contents and notes</h2>
+    <div id="toc-tabs" class="segmented tabs" role="tablist" aria-label="Contents and notes">
+      <button type="button" role="tab" data-tab="toc" aria-selected="true">Contents</button>
+      <button type="button" role="tab" data-tab="marks" aria-selected="false" tabindex="-1">Bookmarks</button>
+      <button type="button" role="tab" data-tab="notes" aria-selected="false" tabindex="-1">Highlights</button>
+    </div>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <div role="tabpanel" data-tab="toc" id="toc-list" aria-label="Table of contents"></div>
+    <div role="tabpanel" data-tab="marks" id="marks-list" hidden></div>
+    <div role="tabpanel" data-tab="notes" id="notes-list" hidden></div>
+  </div>
+</div>
+
+<div id="sheet-search" class="sheet panel" role="dialog" aria-modal="true" aria-labelledby="search-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="search-title" class="sr">Search in book</h2>
+    <form id="search-form" class="search-form" role="search">
+      <label class="field search-field">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="M20 20l-4.6-4.6"/></svg>
+        <span class="sr">Search in this book</span>
+        <input id="search-input" type="search" placeholder="Search in this book" enterkeyhint="search" autocomplete="off" data-autofocus>
+      </label>
+    </form>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body" id="search-results"></div>
+</div>
+
+<div id="sheet-settings" class="sheet sheet-aa" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="settings-title">Settings</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="sheet-body">
+    <fieldset class="setting">
+      <legend>Appearance</legend>
+      <div class="segmented" id="set-appearance"></div>
+    </fieldset>
+    <label class="setting">
+      <span class="setting-label">Your name</span>
+      <input type="text" id="set-name" class="text-input" maxlength="24" autocomplete="given-name" spellcheck="false" placeholder="Shown on the welcome screen">
+    </label>
+    <div class="setting">
+      <span class="setting-label">Covers</span>
+      <button type="button" id="covers-open" class="btn btn-quiet">Find missing covers</button>
+      <p class="setting-note" id="covers-note"></p>
+    </div>
+    <div class="setting backup-block">
+      <span class="setting-label">Backup</span>
+      <p class="setting-note">Your books live on this device. A backup is one file with your books, your place in each, highlights, notes, goals, stats, settings and your manuscripts. Keep it somewhere safe, or use it to move to another device.</p>
+      <label class="row switch-row"><span id="backup-books-label">Include the books</span><input type="checkbox" id="backup-books" class="switch" checked></label>
+      <p class="setting-note">Without the books the file is tiny, but it can only restore onto a device that already has the same books.</p>
+      <div class="backup-actions">
+        <button type="button" id="backup-save" class="btn btn-quiet">Save a backup</button>
+        <button type="button" id="backup-restore" class="btn btn-quiet">Restore a backup</button>
+      </div>
+      <input type="file" id="backup-file" hidden>
+      <p id="backup-status" class="setting-note" aria-live="polite" hidden></p>
+    </div>
+    <details class="advanced" id="advanced">
+      <summary><span>Advanced</span><span class="advanced-sub">Style, type, colour and how pages behave</span></summary>
+      <fieldset class="setting">
+        <legend>When Flyleaf opens</legend>
+        <div class="segmented" id="set-open-on"></div>
+        <p class="setting-note">Where I stopped reopens your book on the page you left, straight away.</p>
+      </fieldset>
+      <fieldset class="setting">
+        <legend>Style</legend>
+        <div class="style-cards" id="set-style"></div>
+      </fieldset>
+      <fieldset class="setting">
+        <legend>App typeface</legend>
+        <div class="segmented seg-wrap" id="set-ui-font"></div>
+        <p class="setting-note">Menus, buttons and the library. Choose the book's typeface in Aa while reading.</p>
+      </fieldset>
+      <fieldset class="setting">
+        <legend>Accent colour</legend>
+        <div class="accents" id="set-accent"></div>
+      </fieldset>
+      <fieldset class="setting">
+        <legend>Pattern</legend>
+        <div class="segmented seg-wrap" id="set-pattern"></div>
+        <p class="setting-note">The texture behind the top of the home screen.</p>
+      </fieldset>
+      <fieldset class="setting">
+        <legend>Interface text</legend>
+        <div class="segmented" id="set-ui-size"></div>
+      </fieldset>
+      <fieldset class="setting">
+        <legend>Corners</legend>
+        <div class="segmented" id="set-corners"></div>
+      </fieldset>
+      <label class="setting">
+        <span class="setting-label">Bottom of the page</span>
+        <span class="field select-field"><select id="set-footer"></select></span>
+      </label>
+      <fieldset class="setting">
+        <legend>Tapping the left edge</legend>
+        <div class="segmented" id="set-left-tap"></div>
+        <p class="setting-note">Goes forward lets you read with one hand: both edges turn to the next page.</p>
+      </fieldset>
+      <fieldset class="setting">
+        <legend>Page turn speed</legend>
+        <div class="segmented" id="set-speed"></div>
+      </fieldset>
+      <div class="setting reset-row">
+        <button type="button" id="set-reset" class="btn btn-quiet">Reset all settings</button>
+        <p class="setting-note">Puts every setting back to how Flyleaf starts. Your books, notes, goals and name stay.</p>
+      </div>
+    </details>
+    <section class="credits" aria-label="Credits">
+      <h3>Credits</h3>
+      <p>Meanings come from Princeton WordNet 3.0. Pronunciations come from the CMU Pronouncing Dictionary. Typefaces: Geist, Doto, Literata, Source Serif, EB Garamond, Lora, Crimson Pro, Bitter, Inter, Atkinson Hyperlegible, OpenDyslexic and Courier Prime, all under the SIL Open Font License. Pages are laid out with foliate-js (MIT). PDFs are read with pdf.js (Apache 2.0). CBR comics are unpacked with node-unrar-js (MIT) and the RARLAB unRAR code (freeware).</p>
+      <p>Your books, highlights and notes stay on this device. Flyleaf never sends a word you look up anywhere.</p>
+    </section>
+  </div>
+</div>
+
+<!-- Full window (desktop): slides down when the pointer reaches the top edge. -->
+<button type="button" id="fw-exit" class="fw-exit" aria-label="Leave full window" hidden>
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  <span>Leave full window</span><kbd>Esc</kbd>
+</button>
+
+<dialog id="confirm" class="dialog">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-body"></p>
+  <div class="dialog-actions">
+    <button type="button" id="confirm-cancel" class="btn btn-quiet">Cancel</button>
+    <button type="button" id="confirm-ok" class="btn btn-solid"></button>
+  </div>
+</dialog>
+
+<dialog id="goal-dialog" class="dialog goal-dialog" aria-labelledby="goal-dialog-title">
+  <h2 id="goal-dialog-title">Reading goals</h2>
+  <div class="goal-stepper">
+    <button type="button" id="goal-month-less" class="icon-btn stepper-btn" aria-label="Fewer books a month"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+    <p class="goal-target"><span id="goal-month" class="dot-number">1</span><span id="goal-month-unit">books a month</span></p>
+    <button type="button" id="goal-month-more" class="icon-btn stepper-btn" aria-label="More books a month"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="goal-stepper">
+    <button type="button" id="goal-year-less" class="icon-btn stepper-btn" aria-label="Fewer books a year"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+    <p class="goal-target"><span id="goal-year" class="dot-number">1</span><span id="goal-year-unit">books a year</span></p>
+    <button type="button" id="goal-year-more" class="icon-btn stepper-btn" aria-label="More books a year"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <p class="goal-help">Your year goal can't be lower than your month goal. A book counts when you reach its end, or mark it finished from its menu in the library.</p>
+  <div class="dialog-actions">
+    <button type="button" id="goal-cancel" class="btn btn-quiet">Cancel</button>
+    <button type="button" id="goal-save" class="btn btn-solid">Save</button>
+  </div>
+</dialog>
+
+<dialog id="note-dialog" class="dialog">
+  <h2 id="note-title"></h2>
+  <blockquote id="note-quote" class="note-quote"></blockquote>
+  <label class="sr" for="note-text">Note</label>
+  <textarea id="note-text" rows="5" maxlength="4000" placeholder="Write a note"></textarea>
+  <div class="dialog-actions">
+    <button type="button" id="note-cancel" class="btn btn-quiet">Cancel</button>
+    <button type="button" id="note-save" class="btn btn-solid">Save note</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="drop-overlay" class="drop-overlay" aria-hidden="true"><p>Drop books to add them</p></div>
+<input type="file" id="file-input" accept=".epub,application/epub+zip,.pdf,application/pdf,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.cbz,.cbr" multiple hidden>
+</body>
+</html>
