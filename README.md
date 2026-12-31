@@ -1,6 +1,6 @@
 # Flyleaf
 
-A desk for writing a book and a shelf for reading other people's, in one web app. [Open Flyleaf](https://flyleaf-aayush.vercel.app)
+A desk for writing a book and a shelf for reading other people's, in one app. [Open Flyleaf in the browser](https://flyleaf-aayush.vercel.app) or [install it on Windows, Mac or iPhone](INSTALL.md).
 
 I had built two separate apps: [Manuscripta](https://github.com/aayushmotwani-dev/writing-app) for planning and writing stories, and [Quire](https://github.com/aayushmotwani-dev/Quire-Epub-Reader) for reading e-books. Flyleaf puts both in one place and connects them.
 
@@ -32,9 +32,17 @@ The typewriter on the desk is a 3D model. Its keys, type bars and carriage move 
 
 ## Reading
 
-The reader opens EPUB, PDF, MOBI, AZW3, FB2, CBZ and CBR files, as long as they have no copy protection. It has highlights in five colours, notes, bookmarks, search, quote cards, reading goals and statistics, twelve typefaces, five page themes and seven app styles.
+The reader opens EPUB, PDF, MOBI, AZW3, FB2, CBZ and CBR files, as long as they have no copy protection. It has highlights in five colours, notes, bookmarks, search, quote cards, reading goals and statistics, twelve typefaces, five page themes and seven app styles. It starts in the look of Quire, black and orange with the name set in dots. A lamp-lit Desk look that matches the writing half is one of the other styles.
+
+![The library with reading goals and the book that was opened last](docs/library.webp)
 
 ![A page of the reader with the menu for a selected word](docs/reader.webp)
+
+## Installed apps
+
+The same app runs on Windows, Mac and iPhone, without a browser and offline. GitHub builds the installers, installs each one on a fresh machine and uses it, see [INSTALL.md](INSTALL.md).
+
+![Flyleaf in the iPhone simulator: the desk, the editor, a manuscript as a book and the library](docs/iphone.webp)
 
 ## Run it
 
@@ -62,15 +70,17 @@ Everything is stored in the browser. With your own Supabase project you can sign
 | Connection | `public/reader/js/manuscripts.js`, used by both halves |
 | Typewriter | Blender scripts in `models`, drawn with three.js |
 | Storage | `localStorage` for manuscripts, IndexedDB for books |
+| Installed apps | Electron and Capacitor in `native`, built and tested by `.github/workflows/apps.yml` |
 
 The reader is a copy of Quire with changes. Both halves run on the same address, so they can read the same browser storage. There is no server between them.
 
 ## Known limits
 
-- Web only. The desktop and phone apps, and the curling page that needs them, are in Quire.
+- The installed apps are not signed, so Windows and macOS warn at the first start. On an iPhone the app has to be installed again every 7 days with a free Apple ID.
+- The curling page only works in the installed apps. In the browser pages slide.
 - The cloud sync covers manuscripts, not books. I have not tested signing in with this combined version yet.
 - The browser limits `localStorage` to about 5 MB. The app tells you when a change could not be saved.
-- Tested in Chrome at desktop, tablet and phone size. Not yet tested on a real phone, in Safari or in Firefox.
+- Tested in Chrome at desktop, tablet and phone size. Edge, Firefox and the engine of Safari passed a shorter test. Not yet tested on a real phone.
 
 ## License
 
