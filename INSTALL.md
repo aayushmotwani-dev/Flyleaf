@@ -54,5 +54,5 @@ The workflow installs each app on a fresh machine and uses it: it creates a book
 | App | Tested on |
 | --- | --- |
 | Windows | Windows Server, with the installer |
-| Mac | macOS 26 on an Apple chip and on an Intel chip |
+| Mac | macOS 26 on an Apple chip and on an Intel chip. The Intel machine at GitHub has no 3D graphics, so the typewriter was not shown there |
 | iPhone | Simulator of an iPhone 17 Pro. Not yet on a real iPhone, because signing needs your Apple ID |
