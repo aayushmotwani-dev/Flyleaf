@@ -71,6 +71,8 @@ let lastRead = ''
 
 export function goRead(id, coverEl) {
   if (coverEl) openFx = playOpen(coverEl)
+  // From one book straight into another: take its place, so Back still leads to the library
+  if (isReading()) { location.replace(`#/read/${id}`); return }
   enteredReaderFromLibrary = true
   location.hash = `#/read/${id}`
 }

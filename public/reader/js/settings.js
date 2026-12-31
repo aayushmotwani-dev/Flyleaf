@@ -59,7 +59,7 @@ export const TURNS = { slide: 'Slide', page: 'Curl', none: 'None' }
 export const APPEARANCES = { system: 'System', light: 'Light', dark: 'Dark', evening: 'Evening' }
 
 // Advanced settings: how the app itself looks and behaves.
-export const STYLES = { desk: 'Desk', quire: 'Quire', paperback: 'Paperback', studio: 'Studio', blueprint: 'Blueprint', typewriter: 'Typewriter', matrix: 'Dot matrix' }
+export const STYLES = { quire: 'Quire', desk: 'Desk', paperback: 'Paperback', studio: 'Studio', blueprint: 'Blueprint', typewriter: 'Typewriter', matrix: 'Dot matrix' }
 // What each style brings with it. The person can change any of these afterwards.
 const STYLE_PRESETS = {
   desk: { pattern: 'none', corners: 'round', accent: 'red' },
@@ -102,12 +102,12 @@ export const DEFAULTS = {
   flow: 'paginated',   // or 'scrolled'
   pages: 'two',        // 'two' = a spread on wide windows, 'one' = one page filling the window
   // advanced
-  style: 'desk',       // one of STYLES
+  style: 'quire',      // one of STYLES
   uiFont: 'geist',     // the interface typeface
-  accent: 'red',
+  accent: 'orange',
   corners: 'round',
   openOn: 'library',   // when the reader starts: back into the book, or the library
-  pattern: 'none',     // the texture behind the home screen
+  pattern: 'dots',     // the texture behind the home screen
   uiSize: 'default',   // interface text size (the book has its own)
   footer: 'full',      // what the bottom of the page shows
   leftTap: 'back',     // what a tap on the left edge does
@@ -126,8 +126,12 @@ let state = load()
 function load() {
   try {
     const raw = localStorage.getItem(KEY)
+    // The first version of Flyleaf started in the Desk style. Those readers get Quire's own look back, once.
+    const first = !localStorage.getItem('quire.flag.ownLook')
+    if (first) localStorage.setItem('quire.flag.ownLook', '1')
     if (!raw) return { ...DEFAULTS }
-    return sanitize(JSON.parse(raw))
+    const saved = JSON.parse(raw)
+    return sanitize(first && saved?.style === 'desk' ? { ...saved, style: 'quire', ...STYLE_PRESETS.quire } : saved)
   } catch {
     return { ...DEFAULTS }
   }

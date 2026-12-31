@@ -75,8 +75,11 @@ export function addPassage(id, { text, source, title }) {
   return next
 }
 
+// The iPhone app only finds a page by its file name
+export const workspaceLink = id => `/workspace${globalThis.Capacitor?.isNativePlatform?.() ? '/index.html' : ''}?book=${encodeURIComponent(id)}`
+
 // The desk opens a manuscript in the room that was used last
 export function openInSandbox(id) {
   save(loadManuscripts(), [], { activeModule: 'sandbox' })
-  location.href = `/workspace/${id}`
+  location.href = workspaceLink(id)
 }

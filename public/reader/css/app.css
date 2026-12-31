@@ -176,8 +176,14 @@ svg { flex: none; }
   padding: calc(var(--safe-t) + 28px) calc(var(--gutter) + var(--safe-r)) calc(var(--safe-b) + 64px) calc(var(--gutter) + var(--safe-l));
 }
 .lib-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: clamp(28px, 5vw, 56px); }
+/* The wordmark is drawn as dots, after a dot-matrix specimen: slab serifs,
+   one dot per stroke, and the full stop in the accent colour. */
 .wordmark { display: flex; align-items: center; color: var(--ink); line-height: 1; }
-.wm-type { font-family: var(--dot); font-weight: 900; font-size: clamp(38px, 5.2vw, 52px); letter-spacing: -.02em; }
+.wm-dots { display: block; height: clamp(46px, 6vw, 62px); width: auto; overflow: visible; }
+.wm-on { fill: currentColor; }
+.wm-stop { fill: var(--signal); }
+.wm-off { fill: currentColor; opacity: 0; transition: opacity .3s; }
+.wm-type { display: none; font-family: 'Quire Typewriter', 'Courier New', monospace; font-weight: 700; font-size: clamp(38px, 5.2vw, 52px); letter-spacing: -.02em; }
 .wm-period { color: var(--signal); }
 @media (max-width: 420px) { .add-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .add-btn { padding: 0 12px; } .add-btn svg { margin: 0; } }
 
@@ -968,6 +974,8 @@ body.dragging .drop-overlay { opacity: 1; }
    wordmark. A faint ink spread softens the letters the way a ribbon does. */
 :root[data-style="typewriter"] { --dot: 'Quire Typewriter', 'Courier New', monospace; }
 :root[data-style="typewriter"] body { text-shadow: 0 0 .6px color-mix(in srgb, currentColor 40%, transparent); }
+:root[data-style="typewriter"] .wm-dots { display: none; }
+:root[data-style="typewriter"] .wm-type { display: inline; }
 :root[data-style="typewriter"] :is(.dot-number, .splash-name) { font-weight: 700; letter-spacing: -.04em; }
 :root[data-style="typewriter"] .dot-number { line-height: .9; }
 :root[data-style="typewriter"] :is(.shelf-head h2, .now-title, .sheet-head h2, .dialog h2) { letter-spacing: -.02em; }
@@ -975,7 +983,9 @@ body.dragging .drop-overlay { opacity: 1; }
 /* ---------------------------------------------------------------- Dot matrix
    The whole dot grid of the wordmark shows, titles are set in dots, and the
    goal card sits on a faint dot screen, like the specimen sheet. */
-:root[data-style="matrix"][data-ui="dark"] .wm-type { text-shadow: 0 0 3px rgba(255, 240, 215, .45); }
+:root[data-style="matrix"] .wm-off { opacity: .075; }
+:root[data-style="matrix"][data-ui="dark"] .wm-on { filter: drop-shadow(0 0 1.5px rgba(255, 240, 215, .45)); }
+:root[data-style="matrix"][data-ui="dark"] .wm-stop { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--signal) 85%, transparent)); }
 :root[data-style="matrix"] :is(.shelf-head h2, .now-title, .sheet-head h2, .dialog h2, .empty h2) {
   font-family: var(--dot); font-weight: 900; font-variation-settings: 'ROND' 100; letter-spacing: .03em;
 }
@@ -1340,12 +1350,13 @@ body:not(.reading) { background-image: radial-gradient(90% 560px at 22% 0, color
 .lib-head { min-width: 0; }
 .lib-actions { min-width: 0; flex: none; }
 @media (max-width: 400px) {
+  .wm-dots { height: 36px; }
   .lib-head { gap: 8px; }
   .lib-actions { gap: 0; }
   .lib-actions .icon-btn { width: 40px; height: 40px; }
   .add-btn { margin-left: 6px; }
 }
-@media (max-width: 340px) { .lib-actions .icon-btn { width: 36px; } }
+@media (max-width: 340px) { .wm-dots { height: 30px; } .lib-actions .icon-btn { width: 36px; } }
 
 /* ---------------------------------------------------------------- footnote card */
 .note-body { margin: 2px 0 20px; font-family: 'Quire Literata', Georgia, serif; font-size: 17px; line-height: 1.6; max-height: 46vh; overflow-y: auto; overflow-wrap: anywhere; }
@@ -1409,6 +1420,8 @@ body:not(.reading) { background-image: radial-gradient(90% 560px at 22% 0, color
    its own title face, and one detail that belongs to it. The colours apply to
    the home screen and its sheets; inside a book the page theme still decides. */
 .style-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; }
+:is([data-style="desk"], [data-style="paperback"], [data-style="studio"], [data-style="blueprint"]) .wm-dots { display: none; }
+:is([data-style="desk"], [data-style="paperback"], [data-style="studio"], [data-style="blueprint"]) .wm-type { display: inline; }
 :is([data-style="desk"], [data-style="paperback"], [data-style="studio"], [data-style="blueprint"]) .dot-number { font-variation-settings: normal; letter-spacing: -.03em; line-height: .95; }
 :is([data-style="desk"], [data-style="paperback"], [data-style="studio"], [data-style="blueprint"]) .dot-unit { font-family: var(--ui); }
 
@@ -1428,7 +1441,7 @@ body:not(.reading) { background-image: radial-gradient(90% 560px at 22% 0, color
 .halves a { display: flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; color: var(--ink-2); font-size: var(--t-s); font-weight: 600; text-decoration: none; }
 .halves a:hover { color: var(--ink); }
 .halves a[aria-current] { background: var(--ink); color: var(--canvas); }
-@media (max-width: 640px) { .lib-head { flex-wrap: wrap; } .halves { order: 3; width: 100%; margin: 0; } .halves a { flex: 1; justify-content: center; } }
+@media (max-width: 640px) { .lib-head { flex-wrap: wrap; } .halves { order: 3; width: 100%; margin: 0; } .halves a { flex: 1; justify-content: center; } .hint { margin-top: -8px; } }
 .writing-list { display: grid; max-height: 46vh; margin: 14px -12px 0; overflow-y: auto; }
 .writing-list .pop-row { color: var(--ink); outline-offset: -2px; }
 .writing-list .pop-row:is(:hover, :focus-visible) { background: var(--wash); }
