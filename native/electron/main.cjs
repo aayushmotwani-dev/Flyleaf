@@ -38,12 +38,9 @@ async function sendBook(filePath) {
 
 // Books open in the reading half. Coming from the desk, that page has to load first.
 const READER = 'app://flyleaf/reader/index.html'
-async function flushPending() {
-  if (!pendingFiles.length || !win) return
-  if (!win.webContents.getURL().startsWith(READER)) {
-    await win.loadURL(READER)
-    await new Promise(r => setTimeout(r, 400))
-  }
+function flushPending() {
+  if (!pendingFiles.length || !win || win.webContents.isLoading()) return // the end of loading calls this again
+  if (!win.webContents.getURL().startsWith(READER)) { win.loadURL(READER); return }
   while (pendingFiles.length) sendBook(pendingFiles.shift())
 }
 
@@ -77,7 +74,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith('app://flyleaf/')) { e.preventDefault(); if (/^https?:\/\//i.test(url)) shell.openExternal(url) }
   })
-  win.webContents.once('did-finish-load', () => setTimeout(flushPending, 400))
+  win.webContents.on('did-finish-load', () => setTimeout(flushPending, 400))
   win.on('closed', () => { win = null })
 }
 
@@ -106,7 +103,7 @@ if (!gotLock) {
   app.on('open-file', (e, filePath) => {
     e.preventDefault()
     pendingFiles.push(filePath)
-    if (win && !win.webContents.isLoading()) flushPending()
+    flushPending()
   })
 
   app.whenReady().then(() => {

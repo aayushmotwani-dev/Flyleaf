@@ -1,6 +1,6 @@
 // Uses the installed desktop app like a person: node test/desktop.mjs <program> [folder for pictures]
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -36,6 +36,7 @@ let { app, page, picture } = await open()
 await step('the desk opens', async () => {
   await page.getByRole('heading', { name: 'Flyleaf' }).first().waitFor()
   await page.getByText('Setting up the desk').waitFor({ state: 'hidden' })
+  await page.locator('canvas.opacity-100').waitFor() // the typewriter
   await page.waitForTimeout(1500)
   await picture('1-desk')
 })
@@ -43,6 +44,9 @@ await step('a new book can be written', async () => {
   await page.getByRole('textbox', { name: 'Title of the next book' }).fill('The Lighthouse')
   await page.getByRole('button', { name: 'New Book' }).click()
   await page.waitForURL('**/workspace/**')
+  const menu = page.getByRole('button', { name: 'Open menu' }) // only in a narrow window
+  await page.getByText('The Sandbox').first().waitFor()
+  if (await menu.isVisible()) await menu.click()
   await page.getByRole('button', { name: 'Typewriter' }).first().click()
   await page.locator('.ProseMirror').click()
   await page.keyboard.type('The lamp turned once every nine seconds, and nobody had asked it to stop.')
@@ -59,7 +63,11 @@ await step('it opens as a book in the reader', async () => {
 await step('a file from the computer opens in the running app', async () => {
   const file = join(folder, 'River.epub')
   await makeBook(file)
-  if (process.platform === 'darwin') spawn('open', ['-a', program.split('/Contents/')[0], file]) // the way Finder does it
+  if (process.platform === 'darwin') { // the way Finder does it
+    execFileSync('open', ['-a', program.split('/Contents/')[0], file], { stdio: 'inherit' })
+    await page.waitForTimeout(3000)
+    execFileSync('pgrep', ['-fl', 'MacOS/Flyleaf'], { stdio: 'inherit' })
+  }
   else spawn(program, [...args, file])
   await page.waitForFunction(async () => (await (await import('/reader/js/db.js')).getAll('books')).some(b => b.title === 'River'), null, { polling: 500 })
   await page.waitForFunction(() => document.title.startsWith('River'))
