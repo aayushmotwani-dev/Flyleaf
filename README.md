@@ -1,6 +1,6 @@
 # Flyleaf
 
-A desk for writing a book and a shelf for reading other people's, in one web app.
+A desk for writing a book and a shelf for reading other people's, in one web app. [Open Flyleaf](https://flyleaf-aayush.vercel.app)
 
 I had built two separate apps: [Manuscripta](https://github.com/aayushmotwani-dev/writing-app) for planning and writing stories, and [Quire](https://github.com/aayushmotwani-dev/Quire-Epub-Reader) for reading e-books. Flyleaf puts both in one place and connects them.
 
