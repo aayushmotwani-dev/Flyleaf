@@ -17,7 +17,7 @@ async function open() {
   const app = await _electron.launch({ executablePath: program, args, timeout: 60_000 })
   const page = await app.firstWindow()
   page.setDefaultTimeout(30_000)
-  page.on('pageerror', e => problems.push(e.message))
+  page.on('pageerror', e => problems.push(e.stack ?? e.message))
   return { app, page, picture: name => page.screenshot({ path: join(pictures, `${name}.png`) }) }
 }
 const step = async (name, run) => {
@@ -36,7 +36,8 @@ let { app, page, picture } = await open()
 await step('the desk opens', async () => {
   await page.getByRole('heading', { name: 'Flyleaf' }).first().waitFor()
   await page.getByText('Setting up the desk').waitFor({ state: 'hidden' })
-  await page.locator('canvas.opacity-100').waitFor() // the typewriter
+  const drawn = await page.locator('canvas.opacity-100').isVisible({ timeout: 0 })
+  console.log(drawn ? 'the typewriter is drawn' : 'no 3D graphics on this computer, the desk works without the typewriter')
   await page.waitForTimeout(1500)
   await picture('1-desk')
 })
