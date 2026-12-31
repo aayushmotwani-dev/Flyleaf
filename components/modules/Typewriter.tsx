@@ -294,7 +294,11 @@ export default function Typewriter() {
     if (!editor || !book) return;
     const html = editor.getHTML();
     const failed = (error: unknown) => { console.warn(error); useAppStore.getState().setNotice({ text: "The book could not be made" }); };
-    if (kind === "print") window.print();
+    if (kind === "print") {
+      const { Capacitor } = window as unknown as { Capacitor?: { Plugins?: { PageSnapshot?: { print?: () => void } } } };
+      if (Capacitor?.Plugins?.PageSnapshot?.print) Capacitor.Plugins.PageSnapshot.print(); // the iPhone app
+      else window.print();
+    }
     else if (kind === "epub") toEpub(book, html).then((file) => saveFile(file.name, file)).catch(failed);
     else if (kind === "read") { saveNow(); readAsBook(book, html).then((address) => { location.href = address; }).catch(failed); }
     else if (kind === "md") saveFile(`${fileName(book.title)}.md`, toMarkdown(book.title, html), "text/markdown");

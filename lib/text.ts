@@ -1,17 +1,18 @@
 import { getParagraphs } from "./analysis.ts";
+import { saveFile as offerFile } from "../public/reader/js/share.js";
 
 export function countWords(manuscript: string | undefined): number {
   return getParagraphs(manuscript ?? "").reduce((sum, p) => sum + p.split(/\s+/).filter(Boolean).length, 0);
 }
 
+/** The address of a manuscript in the writing room */
+export const workspaceLink = (id: string) => `/workspace?book=${encodeURIComponent(id)}`;
+
 /** Offers a text as a file. Everything stays on this device. */
 export function saveFile(name: string, content: BlobPart, type = "text/plain") {
-  const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type: `${type};charset=utf-8` }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const blob = content instanceof Blob ? content : new Blob([content], { type: `${type};charset=utf-8` });
+  // The iPhone app has no downloads. There the share sheet saves the file.
+  void offerFile(new File([blob], name, { type: blob.type }), { preferShare: "Capacitor" in window });
 }
 
 export const fileName = (title: string) => title.replace(/[\\/:*?"<>|]+/g, "").trim() || "Untitled";

@@ -1,0 +1,122 @@
+# Builds Flyleaf for Windows, Mac and iPhone, installs each one and uses it like a person.
+# Start it under Actions, "Build apps", "Run workflow". The finished files are at the bottom of the run.
+name: Build apps
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths: ["native/**", ".github/workflows/apps.yml"]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - run: npm ci && npm ci --prefix native
+      - run: npm run web && npm run dist:win
+        working-directory: native
+      - name: Install it
+        shell: pwsh
+        run: |
+          Start-Process (Get-Item native/dist/Flyleaf-Setup-*.exe) -ArgumentList '/S' -Wait
+          Get-Item "$env:LOCALAPPDATA/Programs/*/Flyleaf.exe"
+      - name: Use the installed app
+        run: npm run smoke -- "$(ls "$(cygpath "$LOCALAPPDATA")"/Programs/*/Flyleaf.exe)"
+        working-directory: native
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: Pictures-Windows, path: native/dist/pictures }
+      - uses: actions/upload-artifact@v7
+        with: { name: Flyleaf-Windows, path: native/dist/Flyleaf-Setup-*.exe, if-no-files-found: error }
+
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - run: npm ci && npm ci --prefix native
+      - run: npm run web && npm run dist:mac
+        working-directory: native
+      - uses: actions/upload-artifact@v7
+        with: { name: Flyleaf-Mac, path: native/dist/*.dmg, if-no-files-found: error }
+
+  # The same disk image is tried on both kinds of Mac
+  mac-run:
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-26, chip: arm64 }
+          - { runner: macos-26-intel, chip: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - run: npm ci --prefix native --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with: { name: Flyleaf-Mac, path: native/dist }
+      - name: Drag it into the Applications folder
+        run: |
+          hdiutil attach native/dist/Flyleaf-*-${{ matrix.chip }}.dmg -mountpoint /tmp/flyleaf -nobrowse
+          cp -R /tmp/flyleaf/Flyleaf.app /Applications/
+          hdiutil detach /tmp/flyleaf
+          codesign --verify --deep --strict /Applications/Flyleaf.app && file /Applications/Flyleaf.app/Contents/MacOS/Flyleaf
+      - name: Use the installed app
+        run: npm run smoke -- /Applications/Flyleaf.app/Contents/MacOS/Flyleaf
+        working-directory: native
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "Pictures-Mac-${{ matrix.chip }}", path: native/dist/pictures }
+
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - run: npm ci && npm ci --prefix native
+      - run: npm run web && npm run sync:ios
+        working-directory: native
+      - name: Build the app for a real iPhone (unsigned, the install tool signs it with your Apple ID)
+        working-directory: native
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath dist/ios -quiet \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p dist/Payload && cp -R dist/ios/Build/Products/Release-iphoneos/App.app dist/Payload/
+          (cd dist && zip -qry Flyleaf.ipa Payload)
+      - uses: actions/upload-artifact@v7
+        with: { name: Flyleaf-iPhone, path: native/dist/Flyleaf.ipa, if-no-files-found: error }
+      - name: Build the same app for the simulator, with the test in it
+        working-directory: native
+        run: |
+          cp test/phone.js ios/App/App/public/
+          for page in index.html workspace/index.html reader/index.html; do
+            perl -pi -e 's#<head>#<head><script src="/phone.js" defer></script>#' "ios/App/App/public/$page"
+            grep -q phone.js "ios/App/App/public/$page"
+          done
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath dist/sim -quiet CODE_SIGNING_ALLOWED=NO build
+      - name: Use the app in an iPhone
+        working-directory: native
+        run: |
+          mkdir -p dist/pictures && node test/book.mjs dist/pictures/River.epub
+          bash test/phone.sh dist/sim/Build/Products/Debug-iphonesimulator/App.app dist/pictures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: Pictures-iPhone, path: native/dist/pictures }

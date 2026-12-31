@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { useMounted } from "@/lib/hooks/useMounted";
@@ -25,8 +24,7 @@ const modules: Record<ModuleType, React.ComponentType> = {
   timeline: Timeline,
 };
 
-export default function ModuleRenderer() {
-  const { bookId } = useParams<{ bookId: string }>();
+export default function ModuleRenderer({ bookId }: { bookId: string }) {
   const mounted = useMounted();
   const activeModule = useAppStore((s) => s.activeModule);
   const activeBookId = useAppStore((s) => s.activeBookId);

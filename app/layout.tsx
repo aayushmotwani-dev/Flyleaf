@@ -3,6 +3,7 @@ import { Courier_Prime, Hanken_Grotesk, Newsreader, Source_Serif_4 } from "next/
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/context/AuthContext";
 import PreventInputZoom from "@/components/PreventInputZoom";
+import NativeShell from "@/components/NativeShell";
 import StoreSync from "@/components/StoreSync";
 import Notice from "@/components/ui/Notice";
 import "./globals.css";
@@ -43,6 +44,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   // Shrink the page when the keyboard opens, so the line being written stays visible
   interactiveWidget: "resizes-content",
 };
@@ -66,6 +68,7 @@ export default function RootLayout({
         >
           <PreventInputZoom />
           <StoreSync />
+          <NativeShell />
           <AuthProvider>
             {children}
             <Notice />

@@ -102,9 +102,10 @@ export default function Sidebar() {
 
       <aside
         inert={writing}
-        className={`flex h-dvh w-[17rem] shrink-0 select-none flex-col border-r border-border-color bg-sidebar print:hidden
+        className={`flex w-[17rem] shrink-0 select-none flex-col border-r border-border-color bg-sidebar print:hidden
                     lg:transition-[margin] lg:duration-500 ${writing ? "lg:-ml-[17rem]" : ""}
                     max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-[70] max-lg:w-72 max-lg:max-w-[85vw]
+                    max-lg:pb-[env(safe-area-inset-bottom)] max-lg:pt-[env(safe-area-inset-top)]
                     max-lg:transition-[translate,visibility] max-lg:duration-300 max-lg:ease-out
                     ${drawerOpen ? "max-lg:shadow-2xl" : "max-lg:invisible max-lg:-translate-x-full"}`}
       >

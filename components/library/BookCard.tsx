@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppStore, type Book } from "@/store/useAppStore";
 import { getCover } from "@/lib/covers";
-import { countWords } from "@/lib/text";
+import { countWords, workspaceLink } from "@/lib/text";
 import { play } from "@/lib/sound";
 import { readAsBook } from "@/lib/reader";
 import { useAuth } from "@/context/AuthContext";
@@ -54,7 +54,7 @@ export default function BookCard({ book }: { book: Book }) {
     setIsOpening(true);
     play("book", soundOn);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => router.push(`/workspace/${book.id}`), calm ? 0 : 520); // the cover swings open first
+    setTimeout(() => router.push(workspaceLink(book.id)), calm ? 0 : 520); // the cover swings open first
   };
 
   const finishRename = () => {

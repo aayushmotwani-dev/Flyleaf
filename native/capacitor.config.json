@@ -1,0 +1,10 @@
+{
+  "appId": "app.flyleaf.desk",
+  "appName": "Flyleaf",
+  "webDir": "www",
+  "backgroundColor": "#171614",
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": {
+    "StatusBar": { "overlaysWebView": true }
+  }
+}

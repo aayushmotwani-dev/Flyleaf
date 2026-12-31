@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The reader has its own style and no build step
     "public/reader/**",
+    // The shell of the installed apps
+    "native/**",
   ]),
 ]);
 

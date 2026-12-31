@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { FINISHES, INKS, type FinishId, type Machine } from "@/lib/machine";
 import { getParagraphs } from "@/lib/analysis";
-import { countWords } from "@/lib/text";
+import { countWords, workspaceLink } from "@/lib/text";
 import { play, start as startSound } from "@/lib/sound";
 import { shareTheme } from "@/lib/reader";
 import { useAppStore } from "@/store/useAppStore";
@@ -54,7 +54,7 @@ export default function Desk() {
     if (name.trim()) play("bell", soundOn);
     play("return", soundOn);
     const id = addBook(name);
-    setTimeout(() => router.push(`/workspace/${id}`), machineRef.current ? 650 : 0);
+    setTimeout(() => router.push(workspaceLink(id)), machineRef.current ? 650 : 0);
   }, [addBook, leaving, router, soundOn]);
 
   const change = (next: string, char: string) => {
@@ -84,7 +84,7 @@ export default function Desk() {
         onReturn: () => live.current.create(live.current.title),
         onLamp: () => { play("click", live.current.soundOn); const next = live.current.theme === "dark" ? "light" : "dark"; setTheme(next); shareTheme(next); },
         onInk: () => { play("click", live.current.soundOn); setInk((i) => (i + 1) % INKS.length); },
-        onPaper: () => { if (!live.current.title && live.current.latest && !live.current.leaving) router.push(`/workspace/${live.current.latest.id}`); else inputRef.current?.focus(); },
+        onPaper: () => { if (!live.current.title && live.current.latest && !live.current.leaving) router.push(workspaceLink(live.current.latest.id)); else inputRef.current?.focus(); },
       }, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       await machine.load();
       if (closed) return;
