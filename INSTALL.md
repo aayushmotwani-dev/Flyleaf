@@ -6,18 +6,24 @@ An installed app has its own library. To move your work, use "Save a backup" in 
 
 ## Get the files
 
-GitHub builds all of them, so you do not need a Mac.
+All files are on the [release page](https://github.com/aayushmotwani-dev/Flyleaf/releases/latest).
 
-1. Open [Actions, Build apps](https://github.com/aayushmotwani-dev/Flyleaf/actions/workflows/apps.yml). In a copy of this repository, press "Run workflow" first. It takes about 15 minutes.
-2. Open the newest finished run. The files are at the bottom under Artifacts: `Flyleaf-Windows`, `Flyleaf-Mac` and `Flyleaf-iPhone`. GitHub only shows the download to people who are signed in, and deletes the files after 90 days.
+| For | File |
+| --- | --- |
+| Windows | `Flyleaf-Setup-1.0.0.exe` |
+| Mac with an Apple chip | `Flyleaf-1.0.0-arm64.dmg` |
+| Mac with an Intel chip | `Flyleaf-1.0.0-x64.dmg` |
+| iPhone | `Flyleaf.ipa` |
+
+GitHub builds them, so you do not need a Mac. To build your own copy, fork the repository, open Actions, "Build apps" and press "Run workflow". The files are then at the bottom of the finished run.
 
 ## Windows
 
-Unzip the download and run `Flyleaf-Setup-1.0.0.exe`. Windows shows "Windows protected your PC", because the installer is not signed. A certificate costs money every year. Click "More info", then "Run anyway".
+Run `Flyleaf-Setup-1.0.0.exe`. Windows shows "Windows protected your PC", because the installer is not signed. A certificate costs money every year. Click "More info", then "Run anyway".
 
 ## Mac
 
-Use the `arm64` file for a Mac with an Apple chip and the `x64` file for one with an Intel chip. Open it and drag Flyleaf into Applications.
+Open the `.dmg` file and drag Flyleaf into Applications.
 
 The app is not signed by Apple, so the first start is blocked. Open System Settings, "Privacy & Security", scroll down and click "Open Anyway".
 
