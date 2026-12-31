@@ -185,7 +185,7 @@ svg { flex: none; }
 .wm-off { fill: currentColor; opacity: 0; transition: opacity .3s; }
 .wm-type { display: none; font-family: 'Quire Typewriter', 'Courier New', monospace; font-weight: 700; font-size: clamp(38px, 5.2vw, 52px); letter-spacing: -.02em; }
 .wm-period { color: var(--signal); }
-@media (max-width: 420px) { .add-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .add-btn { padding: 0 12px; } .add-btn svg { margin: 0; } }
+@media (max-width: 580px) { .add-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .add-btn { padding: 0 12px; } .add-btn svg { margin: 0; } }
 
 .hint {
   display: flex; align-items: center; gap: 8px;
@@ -1349,8 +1349,9 @@ body:not(.reading) { background-image: radial-gradient(90% 560px at 22% 0, color
 .now-title, .now-author { max-width: 100%; overflow-wrap: anywhere; }
 .lib-head { min-width: 0; }
 .lib-actions { min-width: 0; flex: none; }
-@media (max-width: 400px) {
+@media (max-width: 520px) {
   .wm-dots { height: 36px; }
+  .wm-type { font-size: clamp(17px, 14vw - 27px, 38px); }
   .lib-head { gap: 8px; }
   .lib-actions { gap: 0; }
   .lib-actions .icon-btn { width: 40px; height: 40px; }
@@ -1441,7 +1442,7 @@ body:not(.reading) { background-image: radial-gradient(90% 560px at 22% 0, color
 .halves a { display: flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; color: var(--ink-2); font-size: var(--t-s); font-weight: 600; text-decoration: none; }
 .halves a:hover { color: var(--ink); }
 .halves a[aria-current] { background: var(--ink); color: var(--canvas); }
-@media (max-width: 640px) { .lib-head { flex-wrap: wrap; } .halves { order: 3; width: 100%; margin: 0; } .halves a { flex: 1; justify-content: center; } .hint { margin-top: -8px; } }
+@media (max-width: 760px) { .lib-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .wm-dots { max-width: 100%; } .halves { order: 3; grid-column: 1 / -1; margin: 0; } .halves a { flex: 1; justify-content: center; } .hint { margin-top: -8px; } }
 .writing-list { display: grid; max-height: 46vh; margin: 14px -12px 0; overflow-y: auto; }
 .writing-list .pop-row { color: var(--ink); outline-offset: -2px; }
 .writing-list .pop-row:is(:hover, :focus-visible) { background: var(--wash); }
