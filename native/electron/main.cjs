@@ -39,7 +39,7 @@ async function sendBook(filePath) {
 // Books open in the reading half. Coming from the desk, that page has to load first.
 const READER = 'app://flyleaf/reader/index.html'
 function flushPending() {
-  if (!pendingFiles.length || !win || win.webContents.isLoading()) return // the end of loading calls this again
+  if (!pendingFiles.length || !win || win.webContents.isLoadingMainFrame()) return // the end of loading calls this again
   if (!win.webContents.getURL().startsWith(READER)) { win.loadURL(READER); return }
   while (pendingFiles.length) sendBook(pendingFiles.shift())
 }
